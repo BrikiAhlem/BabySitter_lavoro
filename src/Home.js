@@ -1058,16 +1058,3 @@ export default function Home() {
 }
 
 /* ─── FOTO PROFILO con fallback emoji ─── */
-function ProfilePhoto() {
-  const [ok, setOk] = useState(true);
-  return ok ? (
-    <img
-      className="profile-photo"
-      src="/assets/photo.jpg" 
-      alt="Ahlem Briki"
-      onError={() => setOk(false)}
-    />
-  ) : (
-    <div className="photo-fallback">👩‍💻</div>
-  );
-}
