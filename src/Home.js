@@ -99,6 +99,7 @@ nav{
   background-size:300% 300%;
   animation:shimmer 6s ease infinite, slideDown 0.6s ease;
   box-shadow:0 4px 24px rgba(255,107,107,0.4);
+  transition:height 0.35s ease, box-shadow 0.35s ease;
 }
 .nav-logo{
   font-family:'Fredoka One',cursive;font-size:26px;color:white;
@@ -372,19 +373,211 @@ nav{
 .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.65s ease,transform 0.65s ease;}
 .reveal.visible{opacity:1;transform:translateY(0);}
 
-@media(max-width:700px){
-  .hero-inner{flex-direction:column;text-align:center;}
-  .hero-contacts{align-items:center;}
-  .about-grid{grid-template-columns:1fr;}
+/* ═════════════════════════════════════════
+   ✨ NOUVELLES TOUCHES DYNAMIQUES
+═════════════════════════════════════════ */
+
+/* barre de progression du scroll */
+.progress{
+  position:fixed;top:0;left:0;height:4px;z-index:400;border-radius:0 4px 4px 0;
+  background:linear-gradient(90deg,#FF6B6B,#FFD93D,#52D9A0,#C77DFF,#FF6BB5);
+  transition:width 0.1s linear;
+}
+
+/* navbar qui se compacte au scroll (effet verre) */
+nav.scrolled{
+  height:54px;
+  box-shadow:0 8px 32px rgba(255,107,107,0.5);
+}
+nav.scrolled::after{
+  content:'';position:absolute;inset:0;z-index:-1;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+
+/* effet machine à écrire */
+.caret{
+  display:inline-block;width:3px;height:1em;margin-left:3px;vertical-align:-2px;
+  background:#C77DFF;border-radius:2px;animation:blink 0.9s steps(1) infinite;
+  -webkit-text-fill-color:initial;
+}
+@keyframes blink{50%{opacity:0;}}
+
+/* parallaxe de la photo au mouvement de la souris */
+.hero-photo-wrap{
+  transform:translate(calc(var(--px,0) * 16px), calc(var(--py,0) * 16px));
+  transition:transform 0.25s ease-out;
+}
+.hb1{translate:calc(var(--px,0) * -30px) calc(var(--py,0) * -30px);transition:translate 0.4s ease-out;}
+.hb2{translate:calc(var(--px,0) * 40px) calc(var(--py,0) * 40px);transition:translate 0.4s ease-out;}
+.hb3{translate:calc(var(--px,0) * -50px) calc(var(--py,0) * 30px);transition:translate 0.4s ease-out;}
+
+/* lueur qui suit la souris sur les cartes */
+.about-card::before,.exp-card::before{
+  content:'';position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,0.85),transparent 65%);
+  transition:opacity 0.35s;
+}
+.about-card:hover::before,.exp-card:hover::before{opacity:1;}
+.about-card > *,.exp-card > *{position:relative;}
+
+/* reflet brillant sur les boutons de contact */
+.contact-chip{position:relative;overflow:hidden;}
+.contact-chip::after{
+  content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,0.55),transparent);
+  transform:skewX(-20deg);
+}
+.contact-chip:hover::after{left:140%;transition:left 0.7s ease;}
+
+/* bandeau défilant */
+.marquee{
+  position:relative;z-index:2;overflow:hidden;padding:16px 0;
+  background:linear-gradient(90deg,#C77DFF,#FF6BB5,#FF8C42,#C77DFF);background-size:300% 100%;
+  animation:shimmer 10s ease infinite;
+}
+.marquee-track{display:flex;width:max-content;animation:marquee 26s linear infinite;}
+.marquee:hover .marquee-track{animation-play-state:paused;}
+.marquee-item{
+  font-family:'Fredoka One',cursive;font-size:22px;color:white;white-space:nowrap;
+  padding:0 22px;display:flex;align-items:center;gap:44px;text-shadow:0 2px 8px rgba(0,0,0,0.15);
+}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* lightbox galerie */
+.lightbox{
+  position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(30,15,45,0.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  padding:24px;cursor:zoom-out;animation:fadeIn 0.25s ease;
+}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.lightbox img{
+  max-width:min(900px,100%);max-height:80vh;border-radius:24px;border:6px solid white;
+  box-shadow:0 30px 90px rgba(0,0,0,0.5);animation:popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lightbox p{color:white;font-weight:800;margin-top:16px;font-size:15px;}
+.lightbox-close{
+  position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:50%;border:none;
+  background:white;font-size:18px;font-weight:800;cursor:pointer;
+  transition:transform 0.25s;
+}
+.lightbox-close:hover{transform:rotate(90deg) scale(1.1);}
+
+/* bouton retour en haut */
+.to-top{
+  position:fixed;right:22px;bottom:22px;z-index:300;width:52px;height:52px;border-radius:50%;
+  border:3px solid white;cursor:pointer;font-size:22px;color:white;font-weight:900;
+  background:linear-gradient(135deg,#FF6B6B,#FF6BB5);
+  box-shadow:0 10px 28px rgba(255,107,107,0.5);
+  opacity:0;transform:translateY(20px) scale(0.7);pointer-events:none;
+  transition:opacity 0.3s,transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.to-top.show{opacity:1;transform:none;pointer-events:auto;}
+.to-top:hover{transform:translateY(-5px) scale(1.08);}
+
+/* respect des préférences d'accessibilité */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}
+}
+
+/* ═════════════════════════════════════════
+   📱 MOBILE / TABLETTE
+═════════════════════════════════════════ */
+.burger{display:none;}
+.hero{min-height:100vh;}
+@supports (min-height:100svh){.hero{min-height:100svh;}}
+.hero-role{min-height:1.6em;}
+.profile-photo{object-position:center 20%;}
+.hero-text{width:100%;}
+img{max-width:100%;}
+
+/* écrans tactiles : pas d'effets "hover" collants */
+@media(hover:none){
+  .about-card.visible:hover,.exp-card.visible:hover{transform:translateY(0) !important;}
+  .gallery-item:hover{transform:none;}
+  .gallery-item:hover .gallery-img{transform:none;}
+  .about-card::before,.exp-card::before{display:none;}
+  .contact-chip:hover{transform:none;}
+}
+
+/* tablette */
+@media(max-width:900px){
+  .hero-inner{gap:48px;}
   .exp-grid{grid-template-columns:1fr 1fr;}
-  .gallery-grid{grid-template-columns:1fr 1fr;}
-  .student-inner{flex-direction:column;text-align:center;}
-  .student-visual{margin:0 auto;}
-  .hero-name{font-size:42px;}
-  .qb-text,.q2-text{font-size:22px;}
+}
+
+/* téléphone */
+@media(max-width:700px){
+  /* navbar + menu hamburger */
+  nav{padding:0 14px;height:58px;}
+  nav.scrolled{height:52px;}
+  .nav-logo{font-size:22px;}
+  .burger{
+    display:flex;flex-direction:column;justify-content:center;gap:5px;
+    width:42px;height:42px;padding:10px;border:none;border-radius:14px;
+    background:rgba(255,255,255,0.25);cursor:pointer;
+  }
+  .burger span{display:block;height:3px;border-radius:3px;background:white;transition:transform 0.3s,opacity 0.3s;}
+  .burger.open span:nth-child(1){transform:translateY(8px) rotate(45deg);}
+  .burger.open span:nth-child(2){opacity:0;}
+  .burger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg);}
+  .nav-links{
+    position:absolute;top:calc(100% + 8px);left:12px;right:12px;
+    flex-direction:column;gap:4px;padding:12px;border-radius:22px;
+    background:linear-gradient(135deg,#FF6B6B,#FF8C42,#FF6BB5);
+    box-shadow:0 18px 40px rgba(255,107,107,0.45);
+    opacity:0;transform:translateY(-10px) scale(0.97);pointer-events:none;
+    transition:opacity 0.25s,transform 0.25s;
+  }
+  .nav-links.open{opacity:1;transform:none;pointer-events:auto;}
+  .nav-links a{font-size:14px;padding:13px 16px;text-align:center;}
+
+  /* hero */
+  .hero{padding:90px 16px 60px;}
+  .hero-inner{flex-direction:column;text-align:center;gap:44px;}
+  .hero-photo-wrap{margin:10px 0 6px;}
+  .profile-photo,.photo-fallback{width:190px;height:190px;}
+  .photo-fallback{font-size:64px;}
+  .ring1{inset:-16px;}.ring2{inset:-28px;}.ring3{inset:-40px;}
+  .badge-avail{right:-14px;bottom:8px;font-size:10px;padding:6px 12px;}
+  .badge-avail2{left:-14px;top:8px;font-size:10px;padding:6px 12px;}
+  .hero-name{font-size:40px;}
+  .hero-role{font-size:16px;}
+  .hero-location{margin-bottom:20px;}
+  .hero-quote{font-size:14px;text-align:left;}
+  .hero-contacts{align-items:stretch;}
+  .contact-chip{justify-content:center;font-size:13px;padding:13px 16px;}
+
+  /* sections */
+  .page-sec{padding:60px 16px;}
   .sec-title{font-size:30px;}
-  nav{padding:0 16px;}
-  .nav-links a{padding:6px 10px;font-size:11px;}
+  .sec-sub{font-size:15px;margin-bottom:30px;}
+  .about-grid{grid-template-columns:1fr;gap:16px;}
+  .about-card{padding:26px 22px;}
+  .exp-grid{grid-template-columns:1fr;gap:16px;}
+  .gallery-grid{grid-template-columns:1fr 1fr;gap:12px;}
+  .gallery-item{border-radius:18px;}
+  .g-icon{font-size:38px;}
+  .gallery-placeholder{font-size:12px;min-height:120px;}
+  .student-inner{flex-direction:column;text-align:center;gap:32px;}
+  .student-visual{width:180px;height:180px;font-size:68px;border-radius:30px;margin:0 auto;}
+  .student-content{min-width:0;}
+  .student-chips{justify-content:center;}
+  .quote-banner,.quote2{padding:50px 18px;}
+  .qb-text,.q2-text{font-size:22px;}
+  .qb-sub,.q2-sub{font-size:15px;}
+  .marquee-item{font-size:18px;gap:30px;}
+  .page-footer{padding:40px 16px;}
+  .footer-links{gap:14px;flex-direction:column;align-items:center;}
+  .to-top{width:46px;height:46px;right:14px;bottom:14px;font-size:20px;}
+  .lightbox{padding:14px;}
+  .lightbox img{border-width:4px;border-radius:18px;}
+}
+
+/* très petits téléphones */
+@media(max-width:360px){
+  .hero-name{font-size:34px;}
+  .gallery-grid{gap:10px;}
+  .nav-logo{font-size:20px;}
 }
 `;
 
@@ -453,6 +646,10 @@ const studentChips = [
   { cls: "sc5", label: "🎓 Studentessa" },
 ];
 
+/* parole per la macchina da scrivere e per il bandeau */
+const roleWords = ["Babysitter Appassionata", "Paziente & Affidabile", "Creativa & Giocosa", "Sempre Disponibile"];
+const marqueeWords = ["Pazienza", "Sicurezza", "Creatività", "Affetto", "Giochi", "Compiti", "Puntualità", "Dolcezza"];
+
 /* ─── WAVE DIVIDER ─── */
 function Wave({ fill, bg }) {
   return (
@@ -464,16 +661,56 @@ function Wave({ fill, bg }) {
   );
 }
 
+/* ─── EFFETTO MACCHINA DA SCRIVERE ─── */
+function Typewriter({ words }) {
+  const [i, setI] = useState(0);
+  const [txt, setTxt] = useState("");
+  const [del, setDel] = useState(false);
+
+  useEffect(() => {
+    const w = words[i];
+    let t;
+    if (!del && txt === w) {
+      t = setTimeout(() => setDel(true), 1700);
+    } else if (del && txt === "") {
+      setDel(false);
+      setI((i + 1) % words.length);
+    } else {
+      t = setTimeout(
+        () => setTxt(del ? w.slice(0, txt.length - 1) : w.slice(0, txt.length + 1)),
+        del ? 40 : 85
+      );
+    }
+    return () => clearTimeout(t);
+  }, [txt, del, i, words]);
+
+  return (
+    <>
+      {txt}
+      <span className="caret" />
+    </>
+  );
+}
+
+/* ─── LUCE CHE SEGUE IL MOUSE SULLE CARD ─── */
+function spot(e) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
 /* ─── GALLERY CARD — mostra immagine o fallback colorato ─── */
-function GalleryCard({ src, cls, icon, label }) {
+function GalleryCard({ src, cls, icon, label, onOpen }) {
   const [imgOk, setImgOk] = useState(true);
   return (
-    <div className="gallery-item">
+    <div className="gallery-item" onClick={() => imgOk && onOpen({ src, label })}>
       {imgOk ? (
         <img
           className="gallery-img"
           src={src}
           alt={label}
+          loading="lazy"
+          decoding="async"
           onError={() => setImgOk(false)}
         />
       ) : (
@@ -489,6 +726,10 @@ function GalleryCard({ src, cls, icon, label }) {
 /* ─── MAIN COMPONENT ─── */
 export default function Home() {
   const [navScrolled, setNavScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+  const [lightbox, setLightbox] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -508,14 +749,44 @@ export default function Home() {
       .querySelectorAll(".reveal, .about-grid, .exp-grid, .gallery-grid")
       .forEach((el) => obs.observe(el));
 
-    const onScroll = () => setNavScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => {
+      setNavScrolled(window.scrollY > 20);
+      setShowTop(window.scrollY > 500);
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(h > 0 ? (window.scrollY / h) * 100 : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => { obs.disconnect(); window.removeEventListener("scroll", onScroll); };
   }, []);
+
+  /* chiudi la lightbox con Esc */
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e) => e.key === "Escape" && setLightbox(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
+
+  /* parallasse nella hero */
+  const onHeroMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.setProperty("--px", (x * 2).toFixed(3));
+    e.currentTarget.style.setProperty("--py", (y * 2).toFixed(3));
+  };
+  const onHeroLeave = (e) => {
+    e.currentTarget.style.setProperty("--px", 0);
+    e.currentTarget.style.setProperty("--py", 0);
+  };
 
   return (
     <>
       <style>{css}</style>
+
+      {/* barra di avanzamento */}
+      <div className="progress" style={{ width: `${progress}%` }} />
 
       {/* ── SFONDO ANIMATO ── */}
       <div className="bg-shapes">
@@ -540,9 +811,17 @@ export default function Home() {
       </div>
 
       {/* ── NAVBAR (in italiano) ── */}
-      <nav style={navScrolled ? { boxShadow:"0 6px 30px rgba(255,107,107,0.5)" } : {}}>
+      <nav className={navScrolled ? "scrolled" : ""}>
         <div className="nav-logo">Ahlem <span>🌸</span></div>
-        <div className="nav-links">
+        <button
+          className={`burger ${menuOpen ? "open" : ""}`}
+          aria-label="Menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span /><span /><span />
+        </button>
+        <div className={`nav-links ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(false)}>
           <a href="#about">Chi sono</a>
           <a href="#experience">Esperienza</a>
           <a href="#gallery">Galleria</a>
@@ -551,7 +830,7 @@ export default function Home() {
       </nav>
 
       {/* ── HERO ── */}
-      <div className="hero" id="contact">
+      <div className="hero" id="contact" onMouseMove={onHeroMove} onMouseLeave={onHeroLeave}>
         <div className="hero-blob hb1" />
         <div className="hero-blob hb2" />
         <div className="hero-blob hb3" />
@@ -570,13 +849,13 @@ export default function Home() {
           <div className="hero-text">
             <div className="hero-hi">👋 Ciao, sono</div>
             <h1 className="hero-name">Ahlem Briki</h1>
-            <p className="hero-role">Babysitter Appassionata</p>
+            <p className="hero-role"><Typewriter words={roleWords} /></p>
             <p className="hero-location">📍 Firenze, Italia</p>
             <div className="hero-quote">
               "Sono la babysitter perfetta per il vostro bambino — pazienza, sicurezza e tanto amore! 🌸"
             </div>
             <div className="hero-contacts">
-              <a className="contact-chip chip-phone" href="tel:+39 3520295175">
+              <a className="contact-chip chip-phone" href="tel:+393520295175">
                 <span className="chip-icon">📞</span> +39 3520295175
               </a>
               <a className="contact-chip chip-email" href="mailto:ahlembriki4@gmail.com">
@@ -604,7 +883,7 @@ export default function Home() {
           </div>
           <div className="about-grid">
             {aboutCards.map((c) => (
-              <div className={`about-card ${c.cls}`} key={c.title}>
+              <div className={`about-card ${c.cls}`} key={c.title} onMouseMove={spot}>
                 <div className="card-icon-wrap">{c.icon}</div>
                 <h3>{c.title}</h3>
                 <p>{c.text}</p>
@@ -634,6 +913,21 @@ export default function Home() {
         </p>
       </div>
 
+      {/* ── BANDEAU DEFILANT ── */}
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee-track">
+          {[0, 1].map((k) => (
+            <div className="marquee-item" key={k}>
+              {marqueeWords.map((w) => (
+                <span key={w + k} style={{ display:"flex", alignItems:"center", gap:44 }}>
+                  {w} <i style={{ fontStyle:"normal" }}>✨</i>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* ── ESPERIENZA ── */}
       <section className="page-sec exp-section" id="experience">
         <div className="sec-inner">
@@ -648,7 +942,7 @@ export default function Home() {
           </div>
           <div className="exp-grid">
             {expCards.map((c) => (
-              <div className={`exp-card ${c.cls}`} key={c.age}>
+              <div className={`exp-card ${c.cls}`} key={c.age} onMouseMove={spot}>
                 <span className="emo">{c.emo}</span>
                 <div className="age">{c.age}</div>
                 <h3>{c.title}</h3>
@@ -673,7 +967,7 @@ export default function Home() {
           </div>
           <div className="gallery-grid">
             {galleryItems.map((g) => (
-              <GalleryCard key={g.label} {...g} />
+              <GalleryCard key={g.label} {...g} onOpen={setLightbox} />
             ))}
           </div>
           
@@ -728,11 +1022,29 @@ export default function Home() {
       <footer className="page-footer">
         <div className="footer-name">Ahlem Briki ✨</div>
         <div className="footer-links">
-          <a href="tel:+39 3520295175">📞 +39 3520295175</a>
+          <a href="tel:+393520295175">📞 +39 3520295175</a>
           <a href="mailto:ahlembriki4@gmail.com">✉️ ahlembriki4@gmail.com</a>
         </div>
         <p className="footer-copy">© 2026 Ahlem Briki · Babysitter & Studentessa di Informatica · firenze, Italia</p>
       </footer>
+
+      {/* ── RITORNA SU ── */}
+      <button
+        className={`to-top ${showTop ? "show" : ""}`}
+        aria-label="Torna su"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      >
+        ↑
+      </button>
+
+      {/* ── LIGHTBOX ── */}
+      {lightbox && (
+        <div className="lightbox" onClick={() => setLightbox(null)}>
+          <button className="lightbox-close" aria-label="Chiudi" onClick={() => setLightbox(null)}>✕</button>
+          <img src={lightbox.src} alt={lightbox.label} onClick={(e) => e.stopPropagation()} />
+          <p>{lightbox.label}</p>
+        </div>
+      )}
     </>
   );
 }
