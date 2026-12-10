@@ -837,13 +837,21 @@ export default function Home() {
         <div className="hero-inner">
 
           {/* Foto profilo — metti il tuo file in /assets/photo.jpg */}
-          <div className="hero-photo-wrap">
-            <div className="ring3" /><div className="ring2" /><div className="ring1" />
-            <div className="pulse-ring" />
-            <ProfilePhoto />
-            <div className="badge-avail">✅ Disponibile</div>
-            <div className="badge-avail2">🎓 Studentessa</div>
-          </div>
+        <div className="hero-photo-wrap">
+  <div className="ring3" />
+  <div className="ring2" />
+  <div className="ring1" />
+  <div className="pulse-ring" />
+
+  <img
+    src="/assets/photo-babysitter.png"
+    alt="Ahlem - Babysitter"
+    className="profile-photo"
+  />
+
+  <div className="badge-avail">✅ Disponibile</div>
+  <div className="badge-avail2">🎓 Studentessa</div>
+</div>
 
           {/* Testo hero */}
           <div className="hero-text">
